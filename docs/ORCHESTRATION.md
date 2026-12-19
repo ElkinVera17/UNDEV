@@ -95,7 +95,7 @@ Prioridad si falta tiempo (de lo último que se sacrifica a lo primero):
 
 ## 6. Ritmo de integración
 
-**Modo main + dev:** todos empujan a `dev` (sin PRs). Tú solo promueves `dev` → `main` en los checkpoints:
+**Modo main + dev + ramas personales:** cada quien trabaja en su rama (`angel`, `jh`, `elkin`) y mergea a `dev` cada 20-30 min con build en verde (sin PRs). Tú solo promueves `dev` → `main` en los checkpoints:
 ```
 git checkout dev && git pull origin dev && npm run build   # debe pasar y la app debe abrir
 git checkout main && git pull origin main
@@ -103,7 +103,6 @@ git merge --no-ff dev -m "chore: release checkpoint"
 git push origin main && git checkout dev
 ```
 Si `dev` se rompe por un commit: `git revert <hash>` y avisa a quien lo hizo. Vercel: producción = `main`, y `dev` queda como preview para que todos vean la app integrada.
-Si los conflictos se vuelven frecuentes en la primera hora, cambia a ramas por persona y merges cada 30 min.
 
 - **Cada 90 min: checkpoint de 10 min.** Cada IA/persona dice: qué terminó, qué bloquea, qué solicita. Tú actualizas OWNERSHIP (estado, solicitudes).
 - **Merges frecuentes**, no al final. Orden de merge recomendado: Z8 → Z7 → Z1 → Z4 → Z3 → Z2 → Z5 → Z6. Tras cada merge: `npm run build` y abrir la app.

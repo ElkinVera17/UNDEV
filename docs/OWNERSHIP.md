@@ -22,6 +22,8 @@ Completar la columna **Persona** y **IA/Herramienta** antes de arrancar. Una zon
 
 **Estados:** `libre` · `en curso` · `bloqueada` · `en PR` · `mergeada`.
 
+**Ramas:** `main` (estable) · `dev` (integración) · `angel`, `jh`, `elkin` (una por persona, desde `dev`).
+
 ### Sugerencia de reparto con 6 IAs
 - IA-1: **Z2** (motor de lecciones: la pieza más grande)
 - IA-2: **Z3** (contenido + animaciones + 3D)

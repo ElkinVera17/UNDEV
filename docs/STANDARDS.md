@@ -186,21 +186,31 @@ Fallback si falla o tarda >10 s: `{"score":60,"understood":["Captaste la idea ge
 
 ---
 
-## 6. GIT (main + dev) — prevalece sobre cualquier otra sección
+## 6. GIT (main + dev + ramas personales) — prevalece sobre cualquier otra sección
 
 - `main` = estable/probado. Solo el orquestador mergea `dev` → `main`, tras `npm run build` y prueba manual (a T+1:00, T+2:15 y T+2:45).
-- `dev` = rama viva. TODOS trabajan directo en `dev`, sin ramas por persona ni PRs.
-- Ciclo cada 20-30 min:
+- `dev` = rama de integración. Aquí se mergean las ramas personales.
+- Ramas personales (una por persona, se crean desde `dev`): `angel`, `jh`, `elkin`. Cada quien trabaja solo en la suya.
+- Ciclo cada 20-30 min en TU rama:
 ```
+git checkout <tu-rama>          # angel | jh | elkin
 git status                      # solo archivos de TU zona
 git add <ruta-de-tu-zona>       # nunca git add . ni -A
 git commit -m "feat(z2): mensaje"
-git pull --rebase origin dev
+git pull --rebase origin <tu-rama>
+npm run build                   # debe pasar
+git push origin <tu-rama>
+```
+- Para integrar a `dev` (cada 20-30 min, siempre con build en verde):
+```
+git checkout dev && git pull origin dev
+git merge --no-ff <tu-rama> -m "merge(<tu-rama>): <resumen>"
 npm run build                   # debe pasar
 git push origin dev
+git checkout <tu-rama>
 ```
-- Push rechazado → `git pull --rebase origin dev` y push otra vez.
-- Conflicto en archivo ajeno → `git rebase --abort` y avisar. Nunca borrar código de otro.
+- Push rechazado → `git pull --rebase` de la rama en la que estés y push otra vez.
+- Conflicto en archivo ajeno → `git merge --abort` (o `git rebase --abort`) y avisar. Nunca borrar código de otro.
 - Nunca push que no compile. Nunca `--force`, `reset --hard`, `git add .`.
 - Commits: `feat(z2): render quiz step` · `fix(z6): handle empty search` · `style(z8): ...` · `chore(z0): ...`
 
@@ -209,7 +219,7 @@ git push origin dev
 ## 7. PROMPT PARA PEGAR EN CADA IA (arranque rápido)
 ```
 Proyecto UNDEV. Lee AGENTS.md, docs/STANDARDS.md, docs/OWNERSHIP.md y docs/DESIGN.md.
-Primero pregúntame qué zona trabajarás y confirma que está libre. Trabaja en la rama dev (git checkout dev && git pull origin dev), sin crear ramas.
+Primero pregúntame qué zona trabajarás y confirma que está libre. Trabaja en tu rama personal: git checkout <tu-rama> (angel | jh | elkin) && git pull origin <tu-rama>. No trabajes directo en dev ni en main.
 Modo 3 horas: solo el alcance de STANDARDS.md §1. Usa las plantillas §5 y los componentes existentes en components/ui y shared.
 No toques archivos fuera de tu zona. Si falta algo ajeno, usa un MOCK y dime qué pedir al orquestador.
 Antes de cada commit: npm run build en verde.
