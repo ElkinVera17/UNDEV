@@ -1,4 +1,9 @@
-﻿import { cn } from "../../lib/cn"
+﻿import type { CSSProperties } from "react"
+import { useId } from "react"
+import { motion, useReducedMotion } from "motion/react"
+import owlImage from "../../assets/Buho_desarrollador.jpg"
+import { cn } from "../../lib/cn"
+import { MASCOT_NAME } from "../../lib/constants"
 import type { MascotExpression } from "../../types"
 
 export type MascotProps = {
@@ -9,9 +14,9 @@ export type MascotProps = {
 }
 
 const sizeMap = {
-  sm: "size-16",
-  md: "size-24",
-  lg: "size-36",
+  sm: "w-16",
+  md: "w-24",
+  lg: "w-36",
 }
 
 const expressionLabel: Record<MascotExpression, string> = {
@@ -21,48 +26,51 @@ const expressionLabel: Record<MascotExpression, string> = {
   confused: "Confundido",
 }
 
-function Face({ expression }: { expression: MascotExpression }) {
-  // Simple placeholder face that changes by expression; swap art later without touching usages.
-  const eyeY = 38
-  return (
-    <g>
-      <circle cx="38" cy={eyeY} r="4" fill="currentColor" />
-      <circle cx="62" cy={eyeY} r="4" fill="currentColor" />
-      {expression === "happy" && <path d="M40 58 Q50 68 60 58" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />}
-      {expression === "thinking" && <path d="M44 62 H58" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />}
-      {expression === "celebrating" && (
-        <>
-          <path d="M38 58 Q50 72 62 58" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-          <path d="M30 28 L34 20 L38 28 Z" fill="var(--color-accent)" />
-          <path d="M62 28 L66 20 L70 28 Z" fill="var(--color-secondary)" />
-        </>
-      )}
-      {expression === "confused" && (
-        <>
-          <path d="M40 64 Q50 56 60 64" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-          <text x="64" y="30" fontSize="16" fontWeight="800" fill="var(--color-accent)">?</text>
-        </>
-      )}
-    </g>
-  )
-}
-
 export function Mascot({ expression = "happy", size = "md", className, label }: MascotProps) {
-  const aria = label ?? `Mascota UNDEV ${expressionLabel[expression].toLowerCase()}`
+  const reduceMotion = useReducedMotion()
+  const filterId = `mascot-key-${useId().replace(/:/g, "")}`
+
+  const animate =
+    expression === "celebrating"
+      ? { y: [0, -10, 0] }
+      : expression === "confused"
+        ? { rotate: [0, -3, 3, 0] }
+        : { y: [0, -5, 0] }
+
+  const transition =
+    expression === "celebrating"
+      ? { duration: 0.55, repeat: Infinity, repeatDelay: 2.2, ease: "easeOut" as const }
+      : expression === "confused"
+        ? { duration: 0.9, repeat: Infinity, repeatDelay: 2.6, ease: "easeInOut" as const }
+        : { duration: 2.6, repeat: Infinity, ease: "easeInOut" as const }
+
   return (
-    <div
-      role="img"
-      aria-label={aria}
-      className={cn(
-        "inline-flex items-center justify-center rounded-full border-2 border-primary/40 bg-primary/10 text-primary",
-        sizeMap[size],
-        className,
-      )}
-    >
-      <svg viewBox="0 0 100 100" className="size-3/4" aria-hidden="true">
-        <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" strokeWidth="3" />
-        <Face expression={expression} />
+    <>
+      {/* The JPG has a white background: this filter turns near-white pixels transparent. */}
+      <svg aria-hidden="true" focusable="false" className="absolute size-0 overflow-hidden">
+        <defs>
+          <filter id={filterId} colorInterpolationFilters="sRGB">
+            <feColorMatrix
+              in="SourceGraphic"
+              type="matrix"
+              values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.5512 -8.5824 -0.8664 0 11.4"
+              result="alpha"
+            />
+            <feComposite in="SourceGraphic" in2="alpha" operator="in" />
+          </filter>
+        </defs>
       </svg>
-    </div>
+      <motion.img
+        src={owlImage}
+        alt={label ?? `${MASCOT_NAME}, el búho desarrollador de UNDEV, con expresión ${expressionLabel[expression].toLowerCase()}`}
+        width={1200}
+        height={896}
+        draggable={false}
+        animate={reduceMotion ? undefined : animate}
+        transition={reduceMotion ? undefined : transition}
+        style={{ "--mascot-cutout": `url(#${filterId})` } as CSSProperties}
+        className={cn("mascot-image h-auto select-none rounded-2xl object-contain", sizeMap[size], className)}
+      />
+    </>
   )
 }

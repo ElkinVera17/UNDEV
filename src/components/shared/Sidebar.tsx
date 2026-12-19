@@ -3,6 +3,11 @@ import type { ComponentType } from "react"
 import { NavLink } from "react-router-dom"
 import { cn } from "../../lib/cn"
 import { NAV_ITEMS } from "../../lib/constants"
+import { SignOut } from "@phosphor-icons/react"
+import { useState } from "react"
+import { useNavigate } from "react-router-dom"
+import { useAuth } from "../../features/auth"
+import { Button } from "../ui/Button"
 
 export type SidebarProps = {
   className?: string
@@ -19,6 +24,20 @@ const icons: Record<string, ComponentType<{ size?: number | string; weight?: "bo
 }
 
 export function Sidebar({ className }: SidebarProps) {
+  const { signOut } = useAuth()
+  const navigate = useNavigate()
+  const [signOutError, setSignOutError] = useState(false)
+
+  async function handleSignOut() {
+    setSignOutError(false)
+    try {
+      await signOut()
+      navigate("/login", { replace: true })
+    } catch {
+      setSignOutError(true)
+    }
+  }
+
   return (
     <aside
       className={cn(
@@ -53,6 +72,20 @@ export function Sidebar({ className }: SidebarProps) {
             </NavLink>
           )
         })}
+        <div className="mt-auto flex flex-col gap-2">
+          {signOutError && <p className="text-xs font-semibold text-error" role="alert">No se pudo cerrar sesión. Inténtalo otra vez.</p>}
+          <Button
+            type="button"
+            variant="ghost"
+            aria-label="Cerrar sesión"
+            title="Cerrar sesión"
+            onClick={() => void handleSignOut()}
+            className="w-full justify-center px-3 text-muted lg:justify-start"
+            leftIcon={<SignOut size={22} weight="bold" aria-hidden="true" />}
+          >
+            <span className="hidden lg:inline">Cerrar sesión</span>
+          </Button>
+        </div>
       </nav>
     </aside>
   )

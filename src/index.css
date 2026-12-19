@@ -144,6 +144,11 @@
   .text-balance {
     text-wrap: balance;
   }
+  /* Keys out the JPG's white background and adds a token-based glow. */
+  .mascot-image {
+    filter: var(--mascot-cutout)
+      drop-shadow(0 0 1rem color-mix(in srgb, var(--color-secondary) 40%, transparent));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
