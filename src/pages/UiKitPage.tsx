@@ -36,6 +36,7 @@ import {
   ThemeToggle,
   XpChip,
 } from "../components/shared"
+import { MASCOT_NAME } from "../lib/constants"
 
 function Section({ id, title, description, children }: { id: string; title: string; description?: string; children: React.ReactNode }) {
   return (
@@ -127,7 +128,17 @@ export function UiKitPage() {
             <StreakChip days={12} />
             <XpChip xp={2480} />
             <Avatar name="Ana Mendoza" />
-            <Mascot expression="happy" size="sm" />
+          </div>
+          <div>
+            <p className="mb-3 text-xs font-extrabold uppercase tracking-wide text-muted">
+              Mascota ({MASCOT_NAME}) — una sola imagen, animación por expresión
+            </p>
+            <div className="flex flex-wrap items-end gap-6">
+              <Mascot expression="happy" size="sm" />
+              <Mascot expression="thinking" size="sm" />
+              <Mascot expression="celebrating" size="sm" />
+              <Mascot expression="confused" size="sm" />
+            </div>
           </div>
         </div>
       </Section>
@@ -252,7 +263,7 @@ export function UiKitPage() {
           <Button variant="outline" onClick={() => toast.info("Nueva lección disponible", "Ya puedes continuar tu ruta.")}>Info</Button>
           <Button variant="danger" onClick={() => toast.warning("Racha en riesgo", "Completa una lección hoy.")}>Warning</Button>
         </Row>
-        <p className="mt-3 flex items-center gap-2 text-xs text-muted"><WarningCircle size={14} aria-hidden="true" /> El <Toaster /> se monta una sola vez en AppLayout.</p>
+        <div className="mt-3 flex items-center gap-2 text-xs text-muted"><WarningCircle size={14} aria-hidden="true" /> El <Toaster /> se monta una sola vez en AppLayout.</div>
       </Section>
     </div>
   )

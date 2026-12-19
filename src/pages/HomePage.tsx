@@ -1,11 +1,10 @@
-﻿import { BookOpen, ChalkboardTeacher, Lightbulb, UsersThree } from "@phosphor-icons/react"
+﻿import { BookOpen, ChalkboardTeacher, Code, Lightbulb, Play, Sparkle, UsersThree } from "@phosphor-icons/react"
 import { Link } from "react-router-dom"
 import {
   EmptyState,
   HelpRequestCard,
   LessonCard,
   Mascot,
-  PageHeader,
   StatCard,
 } from "../components/shared"
 import { Button } from "../components/ui"
@@ -13,16 +12,62 @@ import { Button } from "../components/ui"
 export function HomePage() {
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader
-        eyebrow="BIENVENIDO DE NUEVO, ANA"
-        title="Sigue construyendo, no solo escribas código."
-        description="Retoma tu ruta de aprendizaje o pide ayuda a la comunidad cuando te atascas."
-        actions={
-          <Button variant="primary" rightIcon={<BookOpen size={18} weight="bold" />}>
-            Continuar aprendiendo
-          </Button>
-        }
-      />
+      <section
+        aria-labelledby="hero-title"
+        className="relative overflow-hidden rounded-card border-2 border-border bg-surface"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-primary/15 via-transparent to-secondary/10"
+        />
+        <div className="relative grid gap-6 p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-8 lg:p-10">
+          <div className="flex flex-col items-start gap-4">
+            <p className="inline-flex items-center gap-2 rounded-pill border-2 border-border bg-elevated px-3 py-1 text-xs font-extrabold uppercase tracking-widest text-secondary">
+              <span className="size-2 rounded-full bg-primary" aria-hidden="true" />
+              Tu espacio de aprendizaje
+            </p>
+            <h1
+              id="hero-title"
+              className="text-balance text-3xl font-black leading-tight text-foreground sm:text-4xl lg:text-5xl"
+            >
+              ¡Hola, Desarrollador! <span aria-hidden="true">👋</span>
+            </h1>
+            <p className="max-w-xl text-sm text-muted sm:text-base">
+              Sigue tu ruta de aprendizaje, entiende el porqué detrás del código y explícalo con
+              tus propias palabras.
+            </p>
+            <Button
+              variant="primary"
+              size="md"
+              leftIcon={<Play size={18} weight="fill" />}
+              rightIcon={<BookOpen size={18} weight="bold" />}
+            >
+              Continuar aprendiendo
+            </Button>
+          </div>
+
+          <div className="relative mx-auto flex w-full max-w-64 items-center justify-center sm:max-w-72 md:max-w-80 lg:max-w-96">
+            <span
+              aria-hidden="true"
+              className="absolute aspect-square w-44 rounded-full border-2 border-dashed border-primary/30 sm:w-56 md:w-64 lg:w-72"
+            />
+            <span aria-hidden="true" className="absolute -left-1 top-2 text-secondary">
+              <Sparkle size={22} weight="fill" />
+            </span>
+            <span aria-hidden="true" className="absolute right-0 top-0 text-accent">
+              <Sparkle size={16} weight="fill" />
+            </span>
+            <span aria-hidden="true" className="absolute bottom-4 right-2 text-primary">
+              <Code size={20} weight="bold" />
+            </span>
+            <Mascot
+              expression="happy"
+              size="lg"
+              className="relative w-48 sm:w-64 md:w-72 lg:w-80"
+            />
+          </div>
+        </div>
+      </section>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <StatCard variant="progress" label="Ruta de programación" value={68} helper="12 de 18 lecciones completadas" />
