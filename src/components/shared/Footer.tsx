@@ -30,7 +30,7 @@ export function Footer({ className }: FooterProps) {
             </Link>
           ))}
         </nav>
-        <p className="text-sm text-muted">Hecho en Ecuador 🇪🇨 para el Hackathon</p>
+        <p className="text-sm text-muted">Hecho en Ecuador para el Hackathon</p>
       </div>
     </footer>
   )

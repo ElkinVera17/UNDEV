@@ -1,5 +1,8 @@
 ﻿import type { HelpStatus, ModuleKey, NavItem } from "../types"
 
+// Mascot name lives here so it can change once without touching every screen.
+export const MASCOT_NAME = "Kintu"
+
 export const NAV_ITEMS: NavItem[] = [
   { label: "Inicio", href: "/", icon: "House", mobile: true },
   { label: "Aprender", href: "/aprender", icon: "BookOpen", mobile: true },

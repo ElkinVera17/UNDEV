@@ -6,6 +6,13 @@ export type HelpStatus = "pending" | "in_progress" | "answered"
 
 export type MascotExpression = "happy" | "thinking" | "celebrating" | "confused"
 
+export type EvaluationResult = {
+  entendiste: string
+  confundiste: string
+  mejorar: string
+  xp: number
+}
+
 export type Resource = {
   id: string
   title: string
