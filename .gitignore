@@ -26,3 +26,8 @@ dist-ssr
 # AI agent files
 .agents/
 skills-lock.json
+
+# Variables de entorno (nunca subir credenciales)
+.env
+.env.*
+!.env.example

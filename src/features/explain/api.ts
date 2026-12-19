@@ -19,8 +19,12 @@ type SupabaseClientLike = {
 // so this feature works with the mock until one is exported.
 async function findSupabaseClient(): Promise<SupabaseClientLike | null> {
   try {
-    const module: { supabase?: SupabaseClientLike; default?: SupabaseClientLike } =
-      await import("../../lib/supabase")
+    // El cliente real (lib/supabase) es más estricto que este tipo estructural;
+    // el cast mantiene la abstracción sin cambiar el comportamiento.
+    const module = (await import("../../lib/supabase")) as unknown as {
+      supabase?: SupabaseClientLike
+      default?: SupabaseClientLike
+    }
     return module.supabase ?? module.default ?? null
   } catch {
     return null
