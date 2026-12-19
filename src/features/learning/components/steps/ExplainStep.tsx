@@ -5,6 +5,9 @@ import { Button, Textarea } from "../../../../components/ui"
 import { evaluateExplanation } from "../../services/evaluateService"
 import type { Evaluation, ExplainStep as ExplainStepType } from "../../types"
 
+const PASS_SCORE = 60
+const MAX_ATTEMPTS = 3
+
 export function ExplainStep({
   step,
   lessonId,
@@ -17,16 +20,27 @@ export function ExplainStep({
   const [text, setText] = useState("")
   const [loading, setLoading] = useState(false)
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null)
+  const [attempt, setAttempt] = useState(1)
+  const [bestScore, setBestScore] = useState(0)
 
   const tooShort = text.trim().length < 20
+  const needsRetry = evaluation !== null && evaluation.score < PASS_SCORE && attempt < MAX_ATTEMPTS
 
   async function handleEvaluate() {
     setLoading(true)
     try {
-      setEvaluation(await evaluateExplanation({ lessonId, explanation: text }))
+      const result = await evaluateExplanation({ lessonId, explanation: text })
+      setEvaluation(result)
+      setBestScore((best) => Math.max(best, result.score))
     } finally {
       setLoading(false)
     }
+  }
+
+  function handleRetry() {
+    setEvaluation(null)
+    setText("")
+    setAttempt((current) => current + 1)
   }
 
   return (
@@ -37,13 +51,24 @@ export function ExplainStep({
         </p>
         <h2 className="mt-1 text-xl font-black text-foreground md:text-2xl">{step.title}</h2>
         <p className="mt-2 text-sm text-muted md:text-base">{step.prompt}</p>
+        <p className="mt-1 text-xs font-bold text-muted">
+          Pista: si puedes explicarlo con tus palabras, lo entendiste.
+        </p>
       </div>
+
+      {attempt > 1 && !evaluation && (
+        <p className="flex items-start gap-2 rounded-input border-2 border-warning/40 bg-warning/10 p-4 text-sm text-warning">
+          <Lightbulb size={18} weight="fill" className="mt-0.5 shrink-0" />
+          Intento {attempt} de {MAX_ATTEMPTS}: ¿qué entendiste? Explícame otra vez, con tus
+          palabras, qué es «{step.concept}».
+        </p>
+      )}
 
       {!evaluation && (
         <>
           <Textarea
             label={`Tu explicación de "${step.concept}"`}
-            hint="La IA te dará feedback: qué entendiste, qué confundiste y cómo mejorarlo."
+            hint="Un evaluador te dirá qué entendiste, qué confundiste y cómo mejorarlo."
             placeholder="Con mis palabras, diría que…"
             value={text}
             onChange={(event) => setText(event.target.value)}
@@ -52,9 +77,7 @@ export function ExplainStep({
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-2 text-xs text-muted">
               <Mascot expression="thinking" size="sm" />
-              <span>
-                {loading ? "Evaluando tu explicación…" : "Escribe al menos 20 caracteres."}
-              </span>
+              <span>{loading ? "Evaluando tu explicación…" : "Escribe al menos 20 caracteres."}</span>
             </div>
             <Button
               onClick={() => void handleEvaluate()}
@@ -113,9 +136,25 @@ export function ExplainStep({
             {evaluation.tip}
           </p>
 
-          <div className="flex justify-end">
-            <Button onClick={() => onFinish(evaluation.score)}>Terminar lección</Button>
-          </div>
+          {needsRetry ? (
+            <div className="flex flex-col gap-3 rounded-input border-2 border-warning/40 bg-warning/10 p-4">
+              <p className="text-sm font-bold text-warning">
+                Aún se puede mejorar: ¿qué entendiste? Explícamelo otra vez.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <Button onClick={handleRetry} leftIcon={<Brain size={18} weight="bold" />}>
+                  Intentar de nuevo
+                </Button>
+                <Button variant="ghost" onClick={() => onFinish(bestScore)}>
+                  Terminar lección
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex justify-end">
+              <Button onClick={() => onFinish(bestScore)}>Terminar lección</Button>
+            </div>
+          )}
         </div>
       )}
     </article>

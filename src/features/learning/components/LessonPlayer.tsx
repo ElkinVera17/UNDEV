@@ -6,6 +6,7 @@ import { ProgressBar } from "../../../components/shared"
 import { toast } from "../../../components/ui"
 import { saveLessonResult } from "../services/progressService"
 import type { Lesson } from "../types"
+import { DecisionStep } from "./steps/DecisionStep"
 import { ExplainStep } from "./steps/ExplainStep"
 import { ExplanationStep } from "./steps/ExplanationStep"
 import { QuizStep } from "./steps/QuizStep"
@@ -50,6 +51,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
         className="rounded-card border-2 border-border bg-surface p-6 md:p-8"
       >
         {step.type === "explanation" && <ExplanationStep step={step} onNext={next} />}
+        {step.type === "decision" && <DecisionStep step={step} onNext={next} />}
         {step.type === "quiz" && <QuizStep step={step} onNext={next} />}
         {step.type === "explain" && (
           <ExplainStep step={step} lessonId={lesson.id} onFinish={(score) => void finish(score)} />

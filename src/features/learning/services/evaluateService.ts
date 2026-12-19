@@ -1,12 +1,10 @@
+import { supabase } from "../../../lib/supabase"
 import { getLesson } from "../data/lessons"
 import type { Evaluation, EvaluationRequest } from "../types"
 
-// MOCK: Z4 todavía no despliega la Edge Function `evaluate-answer` (Gemini).
-// Cuando exista, reemplazar el cuerpo por:
-//   const { data, error } = await supabase.functions.invoke("evaluate-answer", { body: req })
-//   if (error || !data) return FALLBACK
-//   return data as Evaluation
-// Contrato: { lessonId, explanation } -> { score, understood, confused, tip }.
+// Contrato Z4 → Z2: { lessonId, explanation } -> { score, understood, confused, tip }.
+// 1. Intenta la Edge Function `evaluate-answer` (Gemini, con fallback propio en el servidor).
+// 2. Si no hay Supabase configurado o la función no responde, evalúa localmente.
 // Esta función SIEMPRE devuelve una Evaluation válida: nunca lanza.
 
 const FALLBACK: Evaluation = {
@@ -22,10 +20,33 @@ const normalize = (text: string) =>
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
 
-export async function evaluateExplanation(req: EvaluationRequest): Promise<Evaluation> {
-  // Simula la latencia de la IA para mostrar el estado de carga.
-  await new Promise((resolve) => setTimeout(resolve, 700))
+function isEvaluation(value: unknown): value is Evaluation {
+  if (!value || typeof value !== "object") return false
+  const v = value as Record<string, unknown>
+  const isStringArray = (item: unknown) =>
+    Array.isArray(item) && item.every((entry) => typeof entry === "string")
+  return (
+    typeof v.score === "number" &&
+    v.score >= 0 &&
+    v.score <= 100 &&
+    isStringArray(v.understood) &&
+    isStringArray(v.confused) &&
+    typeof v.tip === "string"
+  )
+}
 
+async function callEdgeFunction(req: EvaluationRequest): Promise<Evaluation | null> {
+  if (!supabase) return null
+  try {
+    const { data, error } = await supabase.functions.invoke("evaluate-answer", { body: req })
+    if (error) return null
+    return isEvaluation(data) ? data : null
+  } catch {
+    return null
+  }
+}
+
+function evaluateLocally(req: EvaluationRequest): Evaluation {
   const explanation = normalize(req.explanation.trim())
   if (explanation.length < 15) {
     return {
@@ -60,4 +81,10 @@ export async function evaluateExplanation(req: EvaluationRequest): Promise<Evalu
         ? `Buen intento. Para subir tu nota, conecta tu explicación con: ${missing.join(", ")}.`
         : "Muy bien: cubriste las ideas clave. Agrega un ejemplo concreto para redondearla.",
   }
+}
+
+export async function evaluateExplanation(req: EvaluationRequest): Promise<Evaluation> {
+  const remote = await callEdgeFunction(req)
+  if (remote) return remote
+  return evaluateLocally(req)
 }

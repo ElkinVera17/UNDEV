@@ -13,9 +13,8 @@ export const LESSONS: Lesson[] = [
         body: [
           "Una variable es una caja con nombre donde guardas un valor: un número, un texto, una lista…",
           "Al darle un nombre, puedes leer lo que hay dentro cuando lo necesites y reemplazar el valor más tarde.",
-          "En JavaScript se declara con let (puede cambiar) o const (no puede reasignarse).",
+          "Declaras una variable una vez y luego puedes cambiar lo que guarda sin cambiar su nombre.",
         ],
-        code: "let edad = 15\nedad = edad + 1 // ahora edad vale 16",
         animation: "variable-box",
       },
       {
@@ -45,17 +44,37 @@ export const LESSONS: Lesson[] = [
         title: "Si pasa esto, haz aquello",
         body: [
           "Un condicional ejecuta un bloque de código solo si una condición es verdadera.",
-          "if evalúa una expresión booleana (true o false); else cubre el resto de los casos.",
-          "Puedes encadenar más condiciones con else if.",
+          "Piensa en una pregunta con dos caminos: si la respuesta es sí, tomas uno; si es no, tomas el otro.",
+          "El camino que no se elige simplemente no se ejecuta. Eso es todo lo que hace un if / else.",
         ],
-        code: 'if (edad >= 18) {\n  console.log("Puede votar")\n} else {\n  console.log("Aún no")\n}',
+      },
+      {
+        type: "decision",
+        title: "Tú decides: ¿llevas paraguas?",
+        scenario:
+          "Sales de casa y el cielo está gris: la condición «va a llover» puede ser verdadera o falsa. Elige qué hace tu programa.",
+        question: "Si está lloviendo, ¿qué camino tomas?",
+        options: [
+          {
+            label: "Llevar paraguas",
+            outcome: "Sales seco",
+            success: true,
+          },
+          {
+            label: "Salir sin nada",
+            outcome: "Te empapas",
+            success: false,
+          },
+        ],
+        reflection:
+          "La condición (¿llueve?) decidió qué camino se ejecutó: if cuando es verdadera, else cuando no lo es.",
       },
       {
         type: "quiz",
-        question: "Con `edad = 16`, ¿qué imprime el código del ejemplo?",
-        options: ['"Puede votar"', '"Aún no"', "Nada", "Da error"],
+        question: "Si tienes 16 años, la condición «edad mayor o igual a 18» es falsa. ¿Qué camino se ejecuta?",
+        options: ["El camino del if", "El camino del else", "Ninguno", "Da error"],
         correctIndex: 1,
-        explanation: "16 >= 18 es falso, así que entra en el else.",
+        explanation: "Como la condición es falsa, el programa entra al else.",
       },
       {
         type: "explain",
@@ -77,10 +96,9 @@ export const LESSONS: Lesson[] = [
         title: "Una y otra vez",
         body: [
           "Un bucle repite un bloque de código varias veces.",
-          "for es ideal cuando sabes cuántas vueltas darás; while, cuando repites hasta que algo cambie.",
+          "Usas un bucle cuando sabes cuántas vueltas dar (for) o cuando repites hasta que algo cambie (while).",
           "Cuidado con la condición de salida: si nunca se cumple, el bucle no termina (bucle infinito).",
         ],
-        code: "for (let i = 1; i <= 3; i++) {\n  console.log(i)\n}\n// imprime 1, 2, 3",
         animation: "loop-ribbon",
       },
       {

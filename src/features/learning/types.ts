@@ -8,6 +8,21 @@ export type ExplanationStep = {
   animation?: AnimationId
 }
 
+export type DecisionOption = {
+  label: string
+  outcome: string
+  success: boolean
+}
+
+export type DecisionStep = {
+  type: "decision"
+  title: string
+  scenario: string
+  question: string
+  options: DecisionOption[]
+  reflection: string
+}
+
 export type QuizStep = {
   type: "quiz"
   question: string
@@ -24,7 +39,7 @@ export type ExplainStep = {
   keyConcepts: string[]
 }
 
-export type LessonStep = ExplanationStep | QuizStep | ExplainStep
+export type LessonStep = ExplanationStep | DecisionStep | QuizStep | ExplainStep
 
 export type Lesson = {
   id: string
